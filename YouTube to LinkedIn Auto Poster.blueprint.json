@@ -1,0 +1,341 @@
+{
+    "name": "YouTube to LinkedIn Auto Poster",
+    "flow": [
+        {
+            "id": 1,
+            "module": "youtube:pollingVideos",
+            "version": 4,
+            "parameters": {
+                "__IMTCONN__": 6878433,
+                "channelId": "UCOj2mXnGW5bE2TlmcEMDFmQ",
+                "publishedBefore": null,
+                "publishedAfter": null,
+                "limit": 1
+            },
+            "mapper": {},
+            "metadata": {
+                "designer": {
+                    "x": 0,
+                    "y": 0
+                },
+                "restore": {
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "label": "My YouTube connection (Mfoniso Young <mfonisoyoung@gmail.com>)",
+                            "data": {
+                                "scoped": "true",
+                                "connection": "youtube"
+                            }
+                        },
+                        "channelId": {
+                            "rpcSearch": {
+                                "label": null,
+                                "value": "UCOj2mXnGW5bE2TlmcEMDFmQ"
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:youtube",
+                        "label": "Connection",
+                        "required": true
+                    },
+                    {
+                        "type": "hidden"
+                    },
+                    {
+                        "name": "channelId",
+                        "type": "text",
+                        "label": "Channel ID",
+                        "required": true
+                    },
+                    {
+                        "name": "publishedBefore",
+                        "type": "date",
+                        "label": "Published Before",
+                        "time": true
+                    },
+                    {
+                        "name": "publishedAfter",
+                        "type": "date",
+                        "label": "Published After",
+                        "time": true
+                    },
+                    {
+                        "name": "limit",
+                        "type": "uinteger",
+                        "label": "Limit",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 7,
+            "module": "make-ai-web-search:generateAResponse",
+            "version": 1,
+            "parameters": {},
+            "filter": null,
+            "mapper": {
+                "input": "You are a professional social media copy writer. A new youtube post has been published on my channel, write a linkedin post to promote this video. \n\nHere are the video detailes:\nVideo title: {{1.title}}\nVideo description: {{1.description}}\nVideo Link: https://www.youtube.com/watch?v={{1.videoId}}\n\nGuidelines: \n1. make the tone professional yet friendly and warm. \n2. start with a hook that grabs attention ( a relatable fact, a suprise, a question) \n3. clearly explain the value of this video and what audience stands to learn from this video. \n4. End with a simple call to action and link https://www.youtube.com/watch?v={{1.videoId}}\n5. let the post be 120 words. \n6. Do not include hashtags or too many emojis. ",
+                "parseJson": false,
+                "user_location": {
+                    "type": "approximate"
+                }
+            },
+            "metadata": {
+                "designer": {
+                    "x": 428,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "parseJson": {
+                            "mode": "chose"
+                        },
+                        "user_location": {
+                            "nested": {
+                                "country": {
+                                    "mode": "chose"
+                                },
+                                "timezone": {
+                                    "mode": "chose",
+                                    "label": "Empty"
+                                }
+                            }
+                        }
+                    }
+                },
+                "expect": [
+                    {
+                        "name": "input",
+                        "type": "text",
+                        "label": "Text",
+                        "required": true
+                    },
+                    {
+                        "name": "parseJson",
+                        "type": "boolean",
+                        "label": "Parse JSON in response",
+                        "required": true
+                    },
+                    {
+                        "name": "user_location",
+                        "type": "collection",
+                        "label": "User Location",
+                        "spec": [
+                            {
+                                "name": "type",
+                                "type": "hidden"
+                            },
+                            {
+                                "name": "city",
+                                "type": "text",
+                                "label": "City"
+                            },
+                            {
+                                "name": "country",
+                                "type": "select",
+                                "label": "Country"
+                            },
+                            {
+                                "name": "region",
+                                "type": "text",
+                                "label": "Region"
+                            },
+                            {
+                                "name": "timezone",
+                                "type": "select",
+                                "label": "Timezone"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": 5,
+            "module": "linkedin:CreatePost",
+            "version": 2,
+            "parameters": {
+                "__IMTCONN__": 6880159
+            },
+            "mapper": {
+                "content": "{{7.result}}",
+                "visibility": "PUBLIC",
+                "feedDistribution": "MAIN_FEED",
+                "isReshareDisabledByAuthor": false
+            },
+            "metadata": {
+                "designer": {
+                    "x": 900,
+                    "y": 0
+                },
+                "restore": {
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "label": "My LinkedIn connection (Mfoniso Young (Fonie))",
+                            "data": {
+                                "scoped": "true",
+                                "connection": "linkedin2"
+                            }
+                        }
+                    },
+                    "expect": {
+                        "mentions": {
+                            "mode": "edit"
+                        },
+                        "type": {
+                            "mode": "chose",
+                            "empty": true
+                        },
+                        "visibility": {
+                            "mode": "chose",
+                            "label": "Anyone"
+                        },
+                        "feedDistribution": {
+                            "mode": "chose",
+                            "label": "Main feed"
+                        },
+                        "isReshareDisabledByAuthor": {
+                            "mode": "chose"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:linkedin2,linkedin-openid",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "content",
+                        "type": "text",
+                        "label": "Content",
+                        "required": true
+                    },
+                    {
+                        "name": "mentions",
+                        "type": "array",
+                        "label": "Mentions",
+                        "spec": [
+                            {
+                                "name": "entity",
+                                "type": "select",
+                                "label": "Entity",
+                                "options": [
+                                    {
+                                        "label": "Person",
+                                        "value": "member",
+                                        "nested": [
+                                            {
+                                                "help": "For example, `urn:li:person:1234`. Only mention someone with a connection to the authenticated user.",
+                                                "name": "urn",
+                                                "type": "text",
+                                                "label": "Entity URN",
+                                                "required": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "label": "Company",
+                                        "value": "company",
+                                        "nested": [
+                                            {
+                                                "help": "For example, `urn:li:organization:123456`.",
+                                                "name": "urn",
+                                                "type": "text",
+                                                "label": "Entity URN",
+                                                "required": true
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "required": true
+                            },
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "Entity Name",
+                                "required": true
+                            },
+                            {
+                                "name": "start",
+                                "type": "number",
+                                "label": "Start",
+                                "required": true
+                            }
+                        ]
+                    },
+                    {
+                        "name": "type",
+                        "type": "select",
+                        "label": "Media Type",
+                        "validate": {
+                            "enum": [
+                                "ARTICLE"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "visibility",
+                        "type": "select",
+                        "label": "Visibility",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "PUBLIC",
+                                "CONNECTIONS",
+                                "LOGGED_IN"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "feedDistribution",
+                        "type": "select",
+                        "label": "Feed Distribution",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "MAIN_FEED",
+                                "NONE"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "isReshareDisabledByAuthor",
+                        "type": "boolean",
+                        "label": "Is Reshare Disabled",
+                        "required": true
+                    }
+                ]
+            }
+        }
+    ],
+    "metadata": {
+        "instant": false,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "eu1.make.com",
+        "notes": []
+    }
+}
