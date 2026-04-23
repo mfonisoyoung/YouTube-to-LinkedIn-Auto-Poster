@@ -1,6 +1,6 @@
 # YouTube-to-LinkedIn-Auto-Poster
 
-YouTube to LinkedIn Auto Poster is an automation tool that converts YouTube video content into structured LinkedIn posts and publishes them automatically.
+YouTube to LinkedIn Auto Poster is an automation tool that converts YouTube video content into structured LinkedIn posts and publishes them automatically
 
 It is designed to help creators, marketers, and developers repurpose long-form video content into short, professional, and engaging LinkedIn posts without manual rewriting.
 
